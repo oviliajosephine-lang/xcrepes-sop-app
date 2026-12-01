@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XCrepes - Sistem Pelaksanaan SOP & Presensi SPG</title>
+  <!-- Tailwind CSS via allowlisted CDN -->
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Custom styling & scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.05);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.5);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(107, 114, 128, 0.8);
+    }
+    .crepe-pattern {
+      background-color: #fffdf7;
+      background-image: radial-gradient(#fde68a 0.75px, transparent 0.75px), radial-gradient(#fde68a 0.75px, #fffdf7 0.75px);
+      background-size: 30px 30px;
+      background-position: 0 0, 15px 15px;
+    }
+    .badge-glow {
+      box-shadow: 0 0 15px rgba(245, 158, 11, 0.35);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+    }
+    /* Transition for sidebar */
+    .sidebar-transition {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes pulse-subtle {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .animate-pulse-subtle {
+      animation: pulse-subtle 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-amber-50/40 text-slate-800 antialiased min-h-screen flex flex-col font-sans">
+
+  <!-- ==================== LOGIN MODAL / SCREEN ==================== -->
+  <div id="loginModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl border border-amber-200 max-w-md w-full overflow-hidden transform transition-all">
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-r from-amber-600 via-amber-500 to-orange-500 p-6 text-white text-center relative">
+        <div class="w-16 h-16 mx-auto bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-md mb-3 border border-white/30 shadow-inner">
+          <span class="text-3xl">🥞</span>
+        </div>
+        <h2 class="text-2xl font-black tracking-tight">XCREPES OPERATIONAL</h2>
+        <p class="text-xs text-amber-100 font-medium mt-1">Sistem Pelaksanaan SOP & Presensi SPG</p>
+        <span class="inline-block mt-2 bg-amber-700/50 text-amber-100 px-3 py-0.5 rounded-full text-xs font-semibold">Cabang D'Botanica Bandung Mall</span>
+      </div>
+
+      <!-- Login Form Body -->
+      <div class="p-6 space-y-4">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 flex items-start gap-2">
+          <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          <div>
+            <span class="font-bold">Info Login:</span> Silakan pilih akun demo cepat di bawah ini atau masukkan username dan PIN Anda.
+          </div>
+        </div>
+
+        <!-- Quick Demo Switcher -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Pilih Akun Cepat (Demo):</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="quickLogin('karin')" class="p-2.5 rounded-xl border-2 border-amber-300 hover:border-amber-500 bg-amber-50/60 hover:bg-amber-100 transition-all text-left group">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs shadow-sm">K</div>
+                <div>
+                  <p class="text-xs font-bold text-slate-800 group-hover:text-amber-800">Karin</p>
+                  <p class="text-[10px] text-slate-500">SPG Mall</p>
+                </div>
+              </div>
+            </button>
+            <button type="button" onclick="quickLogin('spv')" class="p-2.5 rounded-xl border-2 border-slate-200 hover:border-indigo-400 bg-slate-50 hover:bg-indigo-50 transition-all text-left group">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-sm">S</div>
+                <div>
+                  <p class="text-xs font-bold text-slate-800 group-hover:text-indigo-800">Pak Budi</p>
+                  <p class="text-[10px] text-slate-500">Supervisor</p>
+                </div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="relative flex py-1 items-center">
+          <div class="flex-grow border-t border-slate-200"></div>
+          <span class="flex-shrink mx-3 text-slate-400 text-xs uppercase">atau manual</span>
+          <div class="flex-grow border-t border-slate-200"></div>
+        </div>
+
+        <form id="customLoginForm" onsubmit="handleManualLogin(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Username / NIK</label>
+            <div class="relative">
+              <input type="text" id="loginUsername" required placeholder="Contoh: karin.xcrepes" value="karin" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 text-sm outline-none transition pl-10" />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">PIN / Password</label>
+            <div class="relative">
+              <input type="password" id="loginPassword" required placeholder="••••••" value="123456" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 text-sm outline-none transition pl-10" />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Pilih Cabang Outlet</label>
+            <select id="loginBranch" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 text-sm outline-none transition bg-white">
+              <option value="D'BOTANICA BANDUNG MALL" selected>D'BOTANICA BANDUNG MALL</option>
+              <option value="CIHAMPELAS WALK (CIWALK)">CIHAMPELAS WALK (CIWALK)</option>
+              <option value="FESTIVAL CITYLINK">FESTIVAL CITYLINK</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full mt-2 py-2.5 px-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold rounded-xl shadow-md shadow-amber-500/25 transition-all text-sm flex items-center justify-center gap-2">
+            <span>Masuk ke Sistem</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOP BAR / APP HEADER ==================== -->
+  <header class="bg-white border-b border-amber-200 sticky top-0 z-30 shadow-sm">
+    <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+      
+      <!-- Left: Three-dot Menu Button + Brand -->
+      <div class="flex items-center gap-3">
+        <!-- TOMBOL TITIK TIGA (Buka/Tutup Navigasi) -->
+        <button id="sidebarToggleBtn" onclick="toggleSidebar()" title="Klik Titik Tiga untuk Buka/Tutup Menu Navigasi" class="relative group p-2 rounded-xl text-slate-700 hover:text-amber-800 hover:bg-amber-100/80 active:bg-amber-200 focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all border border-amber-200 shadow-sm flex items-center justify-center">
+          <!-- Icon Titik Tiga (Kebab / Three Dots) -->
+          <svg class="w-6 h-6 text-amber-700 transform transition-transform group-hover:scale-110" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="5" r="2.25"></circle>
+            <circle cx="12" cy="12" r="2.25"></circle>
+            <circle cx="12" cy="19" r="2.25"></circle>
+          </svg>
+          <span class="sr-only">Toggle Menu Titik Tiga</span>
+          <!-- Badge tooltip indicator -->
+          <span class="absolute -bottom-1 -right-1 flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+          </span>
+        </button>
+
+        <!-- Brand Identity -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-400 flex items-center justify-center shadow-md shadow-amber-500/20 text-white font-extrabold text-lg">
+            🥞
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-base font-black text-slate-900 tracking-tight leading-none">XCREPES</h1>
+              <span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-1.5 py-0.5 rounded tracking-wider uppercase border border-amber-300">SOP & ABSEN</span>
+            </div>
+            <p id="topBarBranch" class="text-[11px] text-slate-500 leading-tight mt-0.5 font-medium truncate max-w-[200px] sm:max-w-xs">
+              D'BOTANICA BANDUNG MALL
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Date & Live Time (Desktop) -->
+      <div class="hidden md:flex items-center gap-3 bg-amber-50/80 border border-amber-200 px-3.5 py-1.5 rounded-xl text-xs">
+        <div class="flex items-center gap-1.5 text-amber-800 font-semibold">
+          <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+          <span id="liveDateStr">Jumat, 27 November 2026</span>
+        </div>
+        <span class="text-amber-300">|</span>
+        <div class="flex items-center gap-1.5 font-mono text-slate-800 font-bold">
+          <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          <span id="liveClockStr" class="text-sm text-amber-700">09:15:00</span>
+          <span class="text-[10px] text-slate-500 font-normal">WIB</span>
+        </div>
+      </div>
+
+      <!-- Right: User Profile & Actions -->
+      <div class="flex items-center gap-2">
+        <div id="userBadge" class="flex items-center gap-2 pl-2 pr-3 py-1 bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100 transition cursor-pointer" onclick="openProfileModal()">
+          <div id="userAvatar" class="w-7 h-7 rounded-full bg-amber-500 text-white font-bold text-xs flex items-center justify-center shadow-inner">
+            K
+          </div>
+          <div class="text-left hidden sm:block">
+            <p id="userNameDisplay" class="text-xs font-bold text-slate-800 leading-tight">Karin</p>
+            <p id="userRoleDisplay" class="text-[10px] text-amber-700 font-semibold leading-none">SPG Outlet</p>
+          </div>
+        </div>
+
+        <!-- Logout Button -->
+        <button onclick="logout()" title="Keluar / Logout" class="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-xl border border-slate-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WRAPPER (SIDEBAR + CONTENT) ==================== -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- BACKDROP FOR MOBILE SIDEBAR -->
+    <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 z-20 backdrop-blur-xs transition-opacity duration-200 hidden md:hidden"></div>
+
+    <!-- ==================== LEFT COLLAPSIBLE NAVIGATION ==================== -->
+    <aside id="appSidebar" class="sidebar-transition z-30 bg-white border-r border-amber-200 flex flex-col shrink-0 w-64 fixed md:static inset-y-0 left-0 transform md:transform-none -translate-x-full md:translate-x-0 shadow-lg md:shadow-none">
+      
+      <!-- Sidebar Header / Status -->
+      <div class="p-4 border-b border-amber-100 flex items-center justify-between bg-amber-50/50">
+        <div class="flex items-center gap-2">
+          <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
+          <span class="text-xs font-bold text-slate-700 tracking-wide uppercase">Menu Operasional</span>
+        </div>
+        <!-- Close button on mobile -->
+        <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-slate-700 p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- Quick Action / Status Chip -->
+      <div class="p-3 m-3 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200">
+        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600 mb-1">
+          <span>Status Presensi:</span>
+          <span id="sidebarCiStatusBadge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Belum Absen</span>
+        </div>
+        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+          <span>SOP Hari Ini:</span>
+          <span id="sidebarSopStatusBadge" class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold">0 / 25</span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 px-3 space-y-1.5 overflow-y-auto py-2">
+        
+        <!-- Tab 1: Dashboard -->
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-amber-50 hover:text-amber-800">
+          <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path></svg>
+          </span>
+          <span class="nav-text text-left flex-1">Dashboard Ringkasan</span>
+        </button>
+
+        <!-- Tab 2: Absen CI / CO (Terpisah dari SOP) -->
+        <button onclick="switchTab('absen')" id="nav-absen" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-amber-50 hover:text-amber-800 relative">
+          <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          </span>
+          <div class="nav-text text-left flex-1">
+            <span class="block">Absen CI / CO</span>
+            <span class="text-[10px] font-normal text-slate-400 block -mt-0.5">Check-In & Check-Out</span>
+          </div>
+          <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+        </button>
+
+        <!-- Tab 3: Pelaksanaan SOP Harian -->
+        <button onclick="switchTab('sop-harian')" id="nav-sop-harian" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-amber-50 hover:text-amber-800">
+          <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+          </span>
+          <div class="nav-text text-left flex-1">
+            <span class="block">Pelaksanaan SOP</span>
+            <span class="text-[10px] font-normal text-slate-400 block -mt-0.5">Checklist 25 Kegiatan</span>
+          </div>
+          <span id="navSopCounterBadge" class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold">25 Item</span>
+        </button>
+
+        <!-- Tab 4: Matriks Excel Bulanan -->
+        <button onclick="switchTab('sop-matriks')" id="nav-sop-matriks" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-amber-50 hover:text-amber-800">
+          <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-800 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 4h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+          </span>
+          <div class="nav-text text-left flex-1">
+            <span class="block">Matriks Excel Bulanan</span>
+            <span class="text-[10px] font-normal text-slate-400 block -mt-0.5">Rekap M K-1 s/d M K-5</span>
+          </div>
+        </button>
+
+        <!-- Tab 5: Riwayat & Laporan Presensi -->
+        <button onclick="switchTab('riwayat-absen')" id="nav-riwayat-absen" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-amber-50 hover:text-amber-800">
+          <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+          </span>
+          <span class="nav-text text-left flex-1">Riwayat & Log Absen</span>
+        </button>
+
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="p-3 border-t border-amber-100 bg-amber-50/40 text-[11px] text-slate-500">
+        <div class="flex items-center gap-2">
+          <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+          <span class="font-medium text-slate-600">Online Mode (Tersimpan)</span>
+        </div>
+        <p class="text-[10px] text-slate-400 mt-1">Data tersinkron otomatis ke penyimpanan lokal browser.</p>
+      </div>
+
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto w-full">
+
+      <!-- =================================================================== -->
+      <!-- VIEW 1: DASHBOARD -->
+      <!-- =================================================================== -->
+      <section id="view-dashboard" class="space-y-6">
+        
+        <!-- Welcome Hero Banner -->
+        <div class="rounded-2xl bg-gradient-to-r from-amber-600 via-amber-500 to-orange-500 p-6 text-white shadow-lg relative overflow-hidden">
+          <div class="absolute right-0 top-0 bottom-0 opacity-15 pointer-events-none transform translate-x-10 -translate-y-4">
+            <span class="text-[160px]">🥞</span>
+          </div>
+          <div class="relative z-10 max-w-xl">
+            <span class="inline-block px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-bold tracking-wider mb-2 border border-white/20">
+              OPERASIONAL XCREPES • OUTLET HARIAN
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black">Selamat Bertugas, <span id="heroUserName">Karin</span>!</h2>
+            <p class="text-sm text-amber-100 mt-1 leading-relaxed">
+              Jalankan presensi harian (Check-In & Check-Out) serta lengkapi 25 checklist SOP operasional untuk menjaga standar kualitas sajian XCrepes.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 mt-4">
+              <button onclick="switchTab('absen')" class="px-4 py-2 bg-white text-amber-900 rounded-xl text-xs font-bold hover:bg-amber-50 transition shadow-md flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                Buka Absen CI / CO
+              </button>
+              <button onclick="switchTab('sop-harian')" class="px-4 py-2 bg-amber-800/60 hover:bg-amber-800/80 text-white rounded-xl text-xs font-bold transition border border-white/20 flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                Isi SOP Harian
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metric Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Card 1: Status Presensi Hari Ini -->
+          <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Status Presensi</span>
+              <span class="p-2 bg-blue-50 text-blue-600 rounded-xl">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              </span>
+            </div>
+            <div class="mt-3">
+              <h3 id="dashAbsenStatus" class="text-xl font-black text-slate-800">Belum Check-In</h3>
+              <p id="dashAbsenSub" class="text-xs text-slate-500 mt-1">Jadwal Shift: Pagi (09:00 - 16:00)</p>
+            </div>
+          </div>
+
+          <!-- Card 2: Kepatuhan SOP Harian -->
+          <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">SOP Hari Ini</span>
+              <span class="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              </span>
+            </div>
+            <div class="mt-3">
+              <div class="flex items-baseline gap-2">
+                <h3 id="dashSopPercent" class="text-2xl font-black text-slate-800">0%</h3>
+                <span id="dashSopCount" class="text-xs font-semibold text-slate-500">(0 / 25 Item)</span>
+              </div>
+              <!-- Progress Bar -->
+              <div class="w-full bg-slate-100 rounded-full h-2 mt-2 overflow-hidden">
+                <div id="dashSopBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Foto Bukti Terunggah -->
+          <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Foto Bukti SOP</span>
+              <span class="p-2 bg-purple-50 text-purple-600 rounded-xl">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path></svg>
+              </span>
+            </div>
+            <div class="mt-3">
+              <h3 id="dashPhotoCount" class="text-2xl font-black text-slate-800">0 / 3</h3>
+              <p class="text-xs text-slate-500 mt-1">Bahan Masuk, Retur & Transaksi</p>
+            </div>
+          </div>
+
+          <!-- Card 4: Bulan Berjalan (Dari Excel) -->
+          <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Periode Buku</span>
+              <span class="p-2 bg-amber-50 text-amber-700 rounded-xl">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+              </span>
+            </div>
+            <div class="mt-3">
+              <h3 id="dashCurrentMonth" class="text-xl font-black text-slate-800">Desember 2026</h3>
+              <p class="text-xs text-slate-500 mt-1">5 Sheet Tersedia (Agt - Des)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Kategori SOP Quick Overview -->
+        <div class="bg-white rounded-2xl border border-amber-200 p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-black text-slate-800">Progres 4 Kategori SOP Hari Ini</h3>
+              <p class="text-xs text-slate-500">Berdasarkan dokumen checklist SOP XCrepes</p>
+            </div>
+            <button onclick="switchTab('sop-harian')" class="text-xs font-bold text-amber-600 hover:text-amber-800 flex items-center gap-1">
+              Lihat Detail SOP &rarr;
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Cat 1 -->
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-700">1. PERFORMA DIRI</span>
+                <span id="catStat1" class="text-xs font-black text-amber-600">0/5</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mb-2">Kehadiran, atribut, seragam & kerapian</p>
+              <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                <div id="catBar1" class="bg-amber-500 h-1.5 rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Cat 2 -->
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-700">2. KEBERSIHAN & RAPI</span>
+                <span id="catStat2" class="text-xs font-black text-amber-600">0/6</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mb-2">Meja, kompor, wastafel, freezer</p>
+              <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                <div id="catBar2" class="bg-amber-500 h-1.5 rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Cat 3 -->
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-700">3. ALAT & BAHAN BAKU</span>
+                <span id="catStat3" class="text-xs font-black text-amber-600">0/8</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mb-2">Kompor, opening stock, terima retur</p>
+              <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                <div id="catBar3" class="bg-amber-500 h-1.5 rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Cat 4 -->
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-700">4. PENJUALAN</span>
+                <span id="catStat4" class="text-xs font-black text-amber-600">0/6</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mb-2">Up-selling, transaksi & closing stock</p>
+              <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                <div id="catBar4" class="bg-amber-500 h-1.5 rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 2: ABSEN CI / CO (TERPISAH DARI SOP) -->
+      <!-- =================================================================== -->
+      <section id="view-absen" class="space-y-6 hidden">
+        
+        <!-- Header View Absen -->
+        <div class="bg-white rounded-2xl border border-blue-200 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold mb-2">
+              <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+              Modul Presensi Khusus SPG
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">Absensi Check-In (CI) & Check-Out (CO)</h2>
+            <p class="text-xs text-slate-500 mt-1">Pencatatan jam masuk & jam pulang kerja terpisah dari pengisian SOP.</p>
+          </div>
+
+          <!-- Live Digital Clock Display -->
+          <div class="bg-slate-900 text-white px-5 py-3 rounded-2xl flex items-center gap-4 shadow-md border border-slate-700">
+            <div>
+              <p class="text-[10px] text-slate-400 uppercase tracking-widest font-semibold">Waktu Real-Time</p>
+              <p id="absenClockDisplay" class="text-2xl font-mono font-black text-amber-400">09:15:20 <span class="text-xs font-normal text-slate-300">WIB</span></p>
+            </div>
+            <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></div>
+          </div>
+        </div>
+
+        <!-- 2 Column: Check In vs Check Out Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <!-- ================= CHECK-IN (CI) CARD ================= -->
+          <div class="bg-white rounded-2xl border border-blue-200 shadow-sm p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-black text-sm">
+                    CI
+                  </span>
+                  <div>
+                    <h3 class="text-base font-black text-slate-800">Check-In (Masuk Shift)</h3>
+                    <p class="text-[11px] text-slate-500">Absen kedatangan awal kerja</p>
+                  </div>
+                </div>
+                <span id="ciBadgeStatus" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                  Belum Check-In
+                </span>
+              </div>
+
+              <!-- Check-In Form Fields -->
+              <div class="space-y-4">
+                <!-- Shift Selection -->
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Shift Kerja:</label>
+                  <select id="ciShiftSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white">
+                    <option value="Shift Pagi (09:00 - 16:00)" selected>Shift Pagi (09:00 - 16:00)</option>
+                    <option value="Shift Siang (14:00 - 21:30)">Shift Siang (14:00 - 21:30)</option>
+                    <option value="Shift Full Day (09:00 - 21:30)">Shift Full Day (09:00 - 21:30)</option>
+                  </select>
+                </div>
+
+                <!-- GPS Location Verification -->
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="flex items-center justify-between text-xs mb-1">
+                    <span class="font-bold text-slate-700 flex items-center gap-1.5">
+                      <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                      Lokasi GPS Outlet
+                    </span>
+                    <span class="text-[10px] text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded-full">Radius Valid (< 25m)</span>
+                  </div>
+                  <p class="text-[11px] text-slate-600 font-medium">D'BOTANICA BANDUNG MALL • Lantai LG Food Corner</p>
+                </div>
+
+                <!-- Foto Selfie / Bukti Seragam -->
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Foto Selfie Kehadiran & Atribut (Kamera HP):</label>
+                  <div class="flex items-center gap-3">
+                    <div id="ciPhotoPreviewBox" onclick="viewAbsenPhoto('ci')" class="w-20 h-20 rounded-xl bg-slate-100 border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden shrink-0 cursor-pointer hover:border-blue-400 transition" title="Klik untuk perbesar foto">
+                      <span id="ciPhotoPlaceholder" class="text-2xl text-slate-400">📷</span>
+                      <img id="ciPhotoImg" class="w-full h-full object-cover hidden" alt="Selfie CI" />
+                    </div>
+                    <div class="flex-1 space-y-1.5">
+                      <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="openCameraModal('ci')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                          <span>Buka Kamera (Selfie)</span>
+                        </button>
+                        <label class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition border border-slate-300">
+                          <span>Kamera Native</span>
+                          <input id="ciNativeCameraInput" type="file" accept="image/*" capture="user" class="hidden" onchange="previewAbsenPhoto(event, 'ci')" />
+                        </label>
+                      </div>
+                      <button type="button" onclick="simulateSelfie('ci')" class="text-[11px] font-semibold text-blue-600 hover:text-blue-800 block">
+                        Gunakan Foto Mockup (Demo Desktop)
+                      </button>
+                      <p class="text-[10px] text-slate-400">Otomatis beri watermark jam & lokasi. Pastikan seragam rapi.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Catatan Kondisi Kesiapan -->
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Kesiapan Kerja (Opsional):</label>
+                  <input type="text" id="ciNote" placeholder="Contoh: Kondisi sehat, siap melayani outlet" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-100 outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit Check-In Button -->
+            <div class="mt-6 pt-4 border-t border-slate-100">
+              <button id="ciSubmitBtn" onclick="submitCheckIn()" class="w-full py-3 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold rounded-xl shadow-md shadow-blue-500/20 text-xs transition flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                <span>KIRIM ABSEN CHECK-IN (CI)</span>
+              </button>
+              <p id="ciSuccessMsg" class="text-center text-xs font-semibold text-emerald-600 mt-2 hidden"></p>
+            </div>
+          </div>
+
+          <!-- ================= CHECK-OUT (CO) CARD ================= -->
+          <div class="bg-white rounded-2xl border border-orange-200 shadow-sm p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-9 h-9 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center font-black text-sm">
+                    CO
+                  </span>
+                  <div>
+                    <h3 class="text-base font-black text-slate-800">Check-Out (Selesai Shift)</h3>
+                    <p class="text-[11px] text-slate-500">Absen pulang dan serah terima</p>
+                  </div>
+                </div>
+                <span id="coBadgeStatus" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
+                  Belum Check-Out
+                </span>
+              </div>
+
+              <!-- Check-Out Form Fields -->
+              <div class="space-y-4">
+                <!-- Durasi & Jam Kerja -->
+                <div class="p-3 rounded-xl bg-orange-50/60 border border-orange-200 flex items-center justify-between">
+                  <div>
+                    <p class="text-[11px] text-slate-500 font-medium">Jam Masuk Anda:</p>
+                    <p id="coJamMasukDisplay" class="text-sm font-bold text-slate-800">- (Harus CI Dahulu)</p>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-[11px] text-slate-500 font-medium">Perkiraan Durasi:</p>
+                    <p id="coWorkDurationDisplay" class="text-sm font-bold text-orange-700">-</p>
+                  </div>
+                </div>
+
+                <!-- Foto Bukti Counter Closing Rapi -->
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Foto Counter Sebelum Pulang (Kamera HP):</label>
+                  <div class="flex items-center gap-3">
+                    <div id="coPhotoPreviewBox" onclick="viewAbsenPhoto('co')" class="w-20 h-20 rounded-xl bg-slate-100 border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden shrink-0 cursor-pointer hover:border-orange-400 transition" title="Klik untuk perbesar foto">
+                      <span id="coPhotoPlaceholder" class="text-2xl text-slate-400">📷</span>
+                      <img id="coPhotoImg" class="w-full h-full object-cover hidden" alt="Closing CO" />
+                    </div>
+                    <div class="flex-1 space-y-1.5">
+                      <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="openCameraModal('co')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition shadow-sm">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                          <span>Buka Kamera (Counter)</span>
+                        </button>
+                        <label class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition border border-slate-300">
+                          <span>Kamera Native</span>
+                          <input id="coNativeCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="previewAbsenPhoto(event, 'co')" />
+                        </label>
+                      </div>
+                      <button type="button" onclick="simulateSelfie('co')" class="text-[11px] font-semibold text-orange-600 hover:text-orange-800 block">
+                        Gunakan Foto Mockup (Demo Desktop)
+                      </button>
+                      <p class="text-[10px] text-slate-400">Otomatis beri watermark jam & lokasi. Bukti kompor mati & bersih.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Laporan Singkat Kas & Handover -->
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Serah Terima / Handover:</label>
+                  <textarea id="coNote" rows="2" placeholder="Catatan untuk shift berikutnya atau supervisor (contoh: sisa adonan 2 botol, kas kecil aman)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-orange-100 outline-none resize-none"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit Check-Out Button -->
+            <div class="mt-6 pt-4 border-t border-slate-100">
+              <button id="coSubmitBtn" onclick="submitCheckOut()" class="w-full py-3 px-4 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-bold rounded-xl shadow-md shadow-orange-500/20 text-xs transition flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                <span>KIRIM ABSEN CHECK-OUT (CO)</span>
+              </button>
+              <p id="coSuccessMsg" class="text-center text-xs font-semibold text-orange-600 mt-2 hidden"></p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Info Integrasi ke SOP -->
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+          <div class="p-2 rounded-xl bg-amber-200 text-amber-900 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold text-amber-900">Sinkronisasi Otomatis ke SOP:</h4>
+            <p class="text-xs text-amber-800 leading-relaxed mt-0.5">
+              Melakukan <b>Check-In (CI)</b> akan otomatis memverifikasi SOP No. 1 (<i>Kehadiran</i>) dan No. 2 (<i>Ketepatan waktu</i>) pada checklist pelaksanaan SOP harian Anda.
+            </p>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 3: PELAKSANAAN SOP HARIAN (25 ITEM EXCEL) -->
+      <!-- =================================================================== -->
+      <section id="view-sop-harian" class="space-y-6 hidden">
+
+        <!-- Header SOP -->
+        <div class="bg-white rounded-2xl border border-amber-200 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">XCREPES CHECKLIST</span>
+              <span id="sopHeaderBranch" class="text-xs font-bold text-slate-500">D'BOTANICA BANDUNG MALL</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">Checklist Pelaksanaan Kegiatan SPG</h2>
+            <p class="text-xs text-slate-500 mt-0.5">25 butir kepatuhan operasional sesuai file master SOP XCrepes.</p>
+          </div>
+
+          <!-- Progress summary + Quick Actions -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="checkAllSop(true)" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-300 transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+              <span>Centang Semua</span>
+            </button>
+            <button onclick="checkAllSop(false)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-300 transition">
+              Reset
+            </button>
+            <button onclick="saveSopToday()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-md shadow-amber-500/20 transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+              <span>Simpan Laporan SOP</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sticky Compliance Gauge Bar -->
+        <div class="bg-amber-500 text-white rounded-2xl p-4 shadow-md flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center font-black text-xl border border-white/30">
+              <span id="sopStickyScore">0%</span>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-amber-100 uppercase tracking-wider">Tingkat Kepatuhan SOP</p>
+              <p id="sopStickyCount" class="text-sm font-extrabold">0 dari 25 Kegiatan Selesai</p>
+            </div>
+          </div>
+          <div class="flex-1 max-w-md bg-white/30 rounded-full h-3 overflow-hidden">
+            <div id="sopStickyBar" class="bg-white h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="text-right">
+            <span id="sopStickyGrade" class="px-3 py-1 bg-white text-amber-900 rounded-full text-xs font-black">
+              Belum Lengkap
+            </span>
+          </div>
+        </div>
+
+        <!-- 25 SOP CHECKLIST ACCORDIONS / CATEGORIES -->
+        <div class="space-y-6" id="sopChecklistContainer">
+
+          <!-- KATEGORI 1: PERFORMA DIRI -->
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+            <div class="bg-gradient-to-r from-amber-50 to-orange-50 px-5 py-3 border-b border-amber-200 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-black text-xs flex items-center justify-center">1</span>
+                <h3 class="text-sm font-black text-slate-800 tracking-wide uppercase">PERFORMA DIRI</h3>
+              </div>
+              <span id="catPill1" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">0/5 Selesai</span>
+            </div>
+            <div class="divide-y divide-slate-100" id="catGroup1"></div>
+          </div>
+
+          <!-- KATEGORI 2: KEBERSIHAN DAN KERAPIHAN -->
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+            <div class="bg-gradient-to-r from-amber-50 to-orange-50 px-5 py-3 border-b border-amber-200 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-black text-xs flex items-center justify-center">2</span>
+                <h3 class="text-sm font-black text-slate-800 tracking-wide uppercase">KEBERSIHAN DAN KERAPIHAN</h3>
+              </div>
+              <span id="catPill2" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">0/6 Selesai</span>
+            </div>
+            <div class="divide-y divide-slate-100" id="catGroup2"></div>
+          </div>
+
+          <!-- KATEGORI 3: PEMERIKSAAN PERALATAN & BAHAN BAKU -->
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+            <div class="bg-gradient-to-r from-amber-50 to-orange-50 px-5 py-3 border-b border-amber-200 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-black text-xs flex items-center justify-center">3</span>
+                <h3 class="text-sm font-black text-slate-800 tracking-wide uppercase">PEMERIKSAAN PERALATAN & BAHAN BAKU</h3>
+              </div>
+              <span id="catPill3" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">0/8 Selesai</span>
+            </div>
+            <div class="divide-y divide-slate-100" id="catGroup3"></div>
+          </div>
+
+          <!-- KATEGORI 4: PENJUALAN -->
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+            <div class="bg-gradient-to-r from-amber-50 to-orange-50 px-5 py-3 border-b border-amber-200 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-black text-xs flex items-center justify-center">4</span>
+                <h3 class="text-sm font-black text-slate-800 tracking-wide uppercase">PENJUALAN</h3>
+              </div>
+              <span id="catPill4" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">0/6 Selesai</span>
+            </div>
+            <div class="divide-y divide-slate-100" id="catGroup4"></div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 4: MATRIKS EXCEL BULANAN (AGT - DES 2026) -->
+      <!-- =================================================================== -->
+      <section id="view-sop-matriks" class="space-y-6 hidden">
+
+        <!-- Header Matrix -->
+        <div class="bg-white rounded-2xl border border-indigo-200 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-xs font-black">EXCEL GRID VIEW</span>
+              <span class="text-xs text-slate-500 font-bold">Struktur Sheet: Agt, Sep, Okt, Nov, Des</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">Matriks Bulanan SOP XCrepes</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Tampilan matriks horizontal mingguan (M K-1 s/d M K-5) persis format Excel.</p>
+          </div>
+
+          <!-- Month Selector -->
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-bold text-slate-700">Pilih Bulan:</label>
+            <select id="matrixMonthSelect" onchange="renderMatrixTable()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white text-slate-800 focus:ring-2 focus:ring-indigo-100">
+              <option value="Des" selected>Desember 2026 (Sheet Des)</option>
+              <option value="Nov">November 2026 (Sheet Nov)</option>
+              <option value="Okt">Oktober 2026 (Sheet Okt)</option>
+              <option value="Sep">September 2026 (Sheet Sep)</option>
+              <option value="Agt">Agustus 2026 (Sheet Agt)</option>
+            </select>
+            <button onclick="window.print()" class="p-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold" title="Cetak Matriks">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Matriks Table Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-4">
+              <div><span class="font-bold text-slate-500">Nama SPG:</span> <span id="matrixSpgName" class="font-bold text-slate-900">Karin</span></div>
+              <div><span class="font-bold text-slate-500">Cabang:</span> <span class="font-bold text-slate-900">D'BOTANICA BANDUNG MALL</span></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1 text-[11px]"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Selesai (✓)</span>
+              <span class="inline-flex items-center gap-1 text-[11px]"><span class="w-3 h-3 rounded-full bg-slate-200 inline-block"></span> Kosong (-)</span>
+            </div>
+          </div>
+
+          <!-- Horizontal Scroll Table -->
+          <div class="overflow-x-auto max-h-[600px]">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead class="bg-amber-100 text-amber-950 sticky top-0 z-10 font-bold border-b border-amber-300">
+                <tr id="matrixHeaderRow1">
+                  <!-- Generated by JS -->
+                </tr>
+              </thead>
+              <tbody id="matrixTableBody" class="divide-y divide-slate-200 font-medium">
+                <!-- Generated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 5: RIWAYAT & LOG ABSEN -->
+      <!-- =================================================================== -->
+      <section id="view-riwayat-absen" class="space-y-6 hidden">
+
+        <div class="bg-white rounded-2xl border border-purple-200 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-xs font-black">LOG PRESENSI</span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-1">Riwayat Absensi SPG</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Daftar rekaman Check-In, Check-Out, dan bukti kehadiran.</p>
+          </div>
+          <button onclick="exportAbsenCsv()" class="px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold border border-purple-300 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            <span>Ekspor CSV / Excel</span>
+          </button>
+        </div>
+
+        <!-- Table of Attendance Logs -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3">Tanggal</th>
+                  <th class="px-4 py-3">Nama SPG</th>
+                  <th class="px-4 py-3">Shift</th>
+                  <th class="px-4 py-3">Check-In</th>
+                  <th class="px-4 py-3">Check-Out</th>
+                  <th class="px-4 py-3">Durasi</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3">Foto / Catatan</th>
+                </tr>
+              </thead>
+              <tbody id="absenHistoryTableBody" class="divide-y divide-slate-100">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODAL DETAIL BUKTI / FOTO ==================== -->
+  <div id="photoViewerModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur-xs p-4 hidden" onclick="closePhotoModal()">
+    <div class="bg-white rounded-2xl p-4 max-w-lg w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h4 id="photoModalTitle" class="text-sm font-bold text-slate-800">Bukti Foto</h4>
+        <button onclick="closePhotoModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <div class="py-4 flex justify-center">
+        <img id="photoModalImg" src="" class="max-h-80 w-auto rounded-xl object-contain shadow" alt="Bukti" />
+      </div>
+      <p id="photoModalCaption" class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-center"></p>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KAMERA LIVE HP & LAPTOP (CI / CO) ==================== -->
+  <div id="cameraModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 backdrop-blur-sm p-3 sm:p-4 hidden">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl text-white flex flex-col">
+      <!-- Camera Header -->
+      <div class="px-4 py-3 bg-slate-800/80 border-b border-slate-700 flex items-center justify-between">
+        <div>
+          <h4 id="cameraModalTitle" class="text-sm font-black tracking-wide">Kamera Check-In (HP / Laptop)</h4>
+          <p id="cameraModalSub" class="text-[11px] text-amber-300">Otomatis menyertakan watermark waktu & cabang</p>
+        </div>
+        <button type="button" onclick="closeCameraModal()" class="w-8 h-8 rounded-full bg-slate-700 hover:bg-slate-600 flex items-center justify-center text-white text-lg font-bold">&times;</button>
+      </div>
+
+      <!-- Camera Device Selector (Laptop Webcam / HP) -->
+      <div id="cameraDeviceBar" class="px-4 py-2 bg-slate-800/50 border-b border-slate-700/70 flex items-center gap-2 hidden">
+        <span class="text-[11px] text-slate-300 font-semibold shrink-0">Perangkat:</span>
+        <select id="cameraDeviceSelect" onchange="onCameraDeviceChange()" class="flex-1 bg-slate-900 border border-slate-600 text-white text-[11px] rounded-lg px-2 py-1 outline-none focus:border-amber-400">
+        </select>
+      </div>
+
+      <!-- Video Viewfinder -->
+      <div class="relative bg-black aspect-[4/3] w-full flex items-center justify-center overflow-hidden">
+        <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <canvas id="cameraCanvas" class="hidden"></canvas>
+
+        <!-- Error / Permission Fallback Overlay -->
+        <div id="cameraErrorBox" class="absolute inset-0 bg-slate-900/95 p-6 flex flex-col items-center justify-center text-center space-y-3 hidden">
+          <div class="w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-2xl">📷</div>
+          <p id="cameraErrorText" class="text-xs text-slate-200 leading-relaxed">
+            Kamera live tidak dapat diakses di browser ini.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button type="button" onclick="startCameraStream()" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs transition">
+              Coba Lagi
+            </button>
+            <button type="button" onclick="fallbackToNativeCamera()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs shadow-md transition">
+              Pilih Foto / Kamera Native
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Watermark Preview Overlay -->
+        <div id="cameraOverlayInfo" class="absolute bottom-2 left-2 right-2 bg-black/55 backdrop-blur-xs rounded-xl px-3 py-1.5 text-[10px] text-white/90 flex items-center justify-between pointer-events-none">
+          <span id="cameraOverlayUser" class="font-bold">XCREPES • Karin</span>
+          <span id="cameraOverlayTime" class="font-mono text-amber-300">--:-- WIB</span>
+        </div>
+      </div>
+
+      <!-- Camera Controls -->
+      <div class="p-4 bg-slate-900 flex items-center justify-between gap-3">
+        <button type="button" onclick="switchCameraFacing()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold flex items-center gap-1.5 transition" title="Ganti Kamera Depan/Belakang atau Mirror">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+          <span>Balik</span>
+        </button>
+
+        <button id="cameraCaptureBtn" type="button" onclick="captureCameraPhoto()" class="w-16 h-16 rounded-full bg-white border-4 border-amber-400 hover:scale-105 active:scale-95 transition flex items-center justify-center shadow-lg" title="Jepret Foto">
+          <span class="w-11 h-11 rounded-full bg-amber-500 block"></span>
+        </button>
+
+        <button type="button" onclick="fallbackToNativeCamera()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300 transition">
+          Upload
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastNotification" class="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div id="toastIcon" class="text-amber-400 text-lg">✓</div>
+    <div id="toastMsg" class="text-xs font-semibold">Notifikasi</div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    /* ==========================================================================
+       DATA DEFINITION: 25 SOP ITEMS FROM SOP XCrepes.xlsx
+       ========================================================================== */
+    const SOP_ITEMS = [
+      // Kategori 1: PERFORMA DIRI
+      { id: 1, category: 1, text: "Kehadiran", note: "Terhubung ke Absen CI", hasPhoto: false, isNumber: false },
+      { id: 2, category: 1, text: "Ketepatan waktu (absen WA)", note: "Maksimal tepat jam shift", hasPhoto: false, isNumber: false },
+      { id: 3, category: 1, text: "Memakai pakaian yang bersih dan rapi", note: "Standar grooming XCrepes", hasPhoto: false, isNumber: false },
+      { id: 4, category: 1, text: "Memakai seragam/atribut Xcrepes", note: "Celemek, badge, topi", hasPhoto: false, isNumber: false },
+      { id: 5, category: 1, text: "Memakai tutup kepala", note: "Higienitas makanan", hasPhoto: false, isNumber: false },
+
+      // Kategori 2: KEBERSIHAN DAN KERAPIHAN
+      { id: 6, category: 2, text: "Meja kerja (counter depan & belakang)", note: "Bersih tanpa remah adonan", hasPhoto: false, isNumber: false },
+      { id: 7, category: 2, text: "Area kompor", note: "Plat crepes bebas gosong & bersih", hasPhoto: false, isNumber: false },
+      { id: 8, category: 2, text: "Area wastafel", note: "Kering, sabun & spons siap", hasPhoto: false, isNumber: false },
+      { id: 9, category: 2, text: "Kulkas dan freezer", note: "Suhu standar, tertata rapi", hasPhoto: false, isNumber: false },
+      { id: 10, category: 2, text: "Peralatan kerja *", note: "Spatula, scraper, timer lengkap", hasPhoto: false, isNumber: true, unit: "set" },
+      { id: 11, category: 2, text: "Peralatan pembungkus dan display rapi", note: "Kemasan paper cone siap", hasPhoto: false, isNumber: false },
+
+      // Kategori 3: PEMERIKSAAN PERALATAN & BAHAN BAKU
+      { id: 12, category: 3, text: "Kompor nyala dan berfungsi dengan baik", note: "Pengapian stabil merata", hasPhoto: false, isNumber: false },
+      { id: 13, category: 3, text: "Peralatan masak berfungsi dengan baik", note: "Kabel & colokan aman", hasPhoto: false, isNumber: false },
+      { id: 14, category: 3, text: "Penghitungan persediaan bahan baku opening*", note: "Hitung stok awal hari", hasPhoto: false, isNumber: true, unit: "porsi" },
+      { id: 15, category: 3, text: "Adonan, topping dan saos terisi ulang dan siap pakai", note: "Cokelat, keju, selai", hasPhoto: false, isNumber: false },
+      { id: 16, category: 3, text: "Penerimaan bahan baku dari gudang", note: "Periksa surat jalan", hasPhoto: false, isNumber: false },
+      { id: 17, category: 3, text: "Foto bahan baku yang diterima", note: "Wajib unggah foto", hasPhoto: true, isNumber: false },
+      { id: 18, category: 3, text: "Pencatatan item retur", note: "Catat item rusak / kadaluarsa", hasPhoto: false, isNumber: true, unit: "item" },
+      { id: 19, category: 3, text: "Foto item retur di atas timbangan", note: "Wajib foto bukti timbang", hasPhoto: true, isNumber: false },
+
+      // Kategori 4: PENJUALAN
+      { id: 20, category: 4, text: "Inisiatif menarik pelanggan & menawarkan produk", note: "Senyum, salam, sapa", hasPhoto: false, isNumber: false },
+      { id: 21, category: 4, text: "Melakukan upscaling/cross-selling", note: "Tawarkan extra topping", hasPhoto: false, isNumber: false },
+      { id: 22, category: 4, text: "Pencatatan item terjual", note: "Input sistem kasir POS", hasPhoto: false, isNumber: true, unit: "porsi" },
+      { id: 23, category: 4, text: "Foto tiap item terjual", note: "Sample crepes tersaji", hasPhoto: true, isNumber: false },
+      { id: 24, category: 4, text: "Cocok antara catatan dan foto item terjual", note: "Rekonsiliasi harian", hasPhoto: false, isNumber: false },
+      { id: 25, category: 4, text: "Penghitungan persediaan bahan baku closing*", note: "Stok sisa di akhir shift", hasPhoto: false, isNumber: true, unit: "porsi" }
+    ];
+
+    /* Sample Image Placeholders (Data URL / SVG for crisp visual without external net) */
+    const SAMPLE_PHOTOS = {
+      selfie: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'><rect width='400' height='400' fill='%23fef3c7'/><circle cx='200' cy='160' r='60' fill='%23d97706'/><path d='M100,320 C100,240 300,240 300,320' fill='%23b45309'/><text x='200' y='360' font-family='sans-serif' font-size='18' font-weight='bold' text-anchor='middle' fill='%2378350f'>Karin - SPG XCrepes (Atribut Lengkap)</text></svg>",
+      counter: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'><rect width='400' height='400' fill='%23ecfdf5'/><rect x='40' y='180' width='320' height='160' rx='10' fill='%2310b981'/><circle cx='130' cy='180' r='40' fill='%23059669'/><circle cx='270' cy='180' r='40' fill='%23059669'/><text x='200' y='380' font-family='sans-serif' font-size='16' font-weight='bold' text-anchor='middle' fill='%23064e3b'>Area Counter Bersih & Kompor Mati</text></svg>",
+      bahan: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'><rect width='400' height='400' fill='%23fef2f2'/><rect x='80' y='120' width='240' height='160' rx='12' fill='%23ef4444'/><text x='200' y='210' font-family='sans-serif' font-size='24' font-weight='bold' text-anchor='middle' fill='white'>TEPUNG XCREPES</text><text x='200' y='340' font-family='sans-serif' font-size='16' font-weight='bold' text-anchor='middle' fill='%23991b1b'>Penerimaan 10 Box Bahan Baku</text></svg>",
+      retur: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'><rect width='400' height='400' fill='%23fff7ed'/><ellipse cx='200' cy='220' rx='120' ry='60' fill='%23fb923c'/><text x='200' y='225' font-family='sans-serif' font-size='16' font-weight='bold' text-anchor='middle' fill='white'>Item Retur: 240 gr</text><text x='200' y='340' font-family='sans-serif' font-size='15' font-weight='bold' text-anchor='middle' fill='%23c2410c'>Penimbangan Retur Bahan</text></svg>",
+      crepe: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'><rect width='400' height='400' fill='%23fefce8'/><polygon points='200,60 340,320 60,320' fill='%23f59e0b'/><path d='M100,240 Q200,280 300,240' stroke='%2378350f' stroke-width='8' fill='none'/><text x='200' y='360' font-family='sans-serif' font-size='16' font-weight='bold' text-anchor='middle' fill='%23854d0e'>Choco Banana Crepe Terjual</text></svg>"
+    };
+
+    /* ==========================================================================
+       APP STATE (Persisted in localStorage)
+       ========================================================================== */
+    let AppState = {
+      user: null, // { name: 'Karin', role: 'SPG Outlet', branch: "D'BOTANICA BANDUNG MALL" }
+      sidebarOpen: true,
+      currentTab: 'dashboard',
+      absen: {
+        checkedIn: false,
+        checkInTime: null,
+        shift: 'Shift Pagi (09:00 - 16:00)',
+        ciPhoto: null,
+        ciNote: '',
+        checkedOut: false,
+        checkOutTime: null,
+        coPhoto: null,
+        coNote: ''
+      },
+      sopChecklist: {}, // { itemId: { done: bool, value: '', photo: '', note: '' } }
+      historyAbsen: [
+        {
+          date: '2026-11-25',
+          name: 'Karin',
+          shift: 'Shift Pagi (09:00 - 16:00)',
+          ci: '08:55 WIB',
+          co: '16:05 WIB',
+          durasi: '7 jam 10 mnt',
+          status: 'Tepat Waktu',
+          note: 'Outlet lancar, 48 crepes terjual'
+        },
+        {
+          date: '2026-11-26',
+          name: 'Karin',
+          shift: 'Shift Pagi (09:00 - 16:00)',
+          ci: '08:50 WIB',
+          co: '16:00 WIB',
+          durasi: '7 jam 10 mnt',
+          status: 'Tepat Waktu',
+          note: 'Stok opening & closing cocok'
+        }
+      ]
+    };
+
+    /* Load from localStorage if available */
+    function loadStorage() {
+      try {
+        const saved = localStorage.getItem('XCREPES_APP_STATE');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          AppState = Object.assign(AppState, parsed);
+        }
+      } catch (e) {
+        console.warn('Storage load error:', e);
+      }
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem('XCREPES_APP_STATE', JSON.stringify(AppState));
+      } catch (e) {
+        console.warn('Storage save error:', e);
+      }
+    }
+
+    /* ==========================================================================
+       SIDEBAR TOGGLE (KLIK TITIK TIGA ⋮)
+       ========================================================================== */
+    function toggleSidebar() {
+      const sidebar = document.getElementById('appSidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      const isMobile = window.innerWidth < 768;
+
+      if (isMobile) {
+        // Mobile drawer toggle
+        const isHidden = sidebar.classList.contains('-translate-x-full');
+        if (isHidden) {
+          sidebar.classList.remove('-translate-x-full');
+          backdrop.classList.remove('hidden');
+        } else {
+          sidebar.classList.add('-translate-x-full');
+          backdrop.classList.add('hidden');
+        }
+      } else {
+        // Desktop collapse toggle
+        if (sidebar.classList.contains('md:w-64')) {
+          sidebar.classList.remove('md:w-64');
+          sidebar.classList.add('md:w-20');
+          document.querySelectorAll('.nav-text').forEach(el => el.classList.add('md:hidden'));
+        } else if (sidebar.classList.contains('md:w-20')) {
+          sidebar.classList.remove('md:w-20');
+          sidebar.classList.add('md:w-0', 'md:overflow-hidden');
+        } else {
+          sidebar.classList.remove('md:w-0', 'md:overflow-hidden', 'md:w-20');
+          sidebar.classList.add('md:w-64');
+          document.querySelectorAll('.nav-text').forEach(el => el.classList.remove('md:hidden'));
+        }
+      }
+    }
+
+    /* ==========================================================================
+       AUTHENTICATION / LOGIN
+       ========================================================================== */
+    function checkAuth() {
+      if (!AppState.user) {
+        document.getElementById('loginModal').classList.remove('hidden');
+      } else {
+        document.getElementById('loginModal').classList.add('hidden');
+        updateUserUI();
+      }
+    }
+
+    function quickLogin(type) {
+      if (type === 'karin') {
+        AppState.user = {
+          name: 'Karin',
+          role: 'SPG Outlet',
+          branch: "D'BOTANICA BANDUNG MALL"
+        };
+      } else {
+        AppState.user = {
+          name: 'Pak Budi',
+          role: 'Area Supervisor',
+          branch: "D'BOTANICA BANDUNG MALL"
+        };
+      }
+      saveStorage();
+      document.getElementById('loginModal').classList.add('hidden');
+      updateUserUI();
+      showToast(`Berhasil masuk sebagai ${AppState.user.name}`);
+    }
+
+    function handleManualLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+      const branch = document.getElementById('loginBranch').value;
+      AppState.user = {
+        name: username.charAt(0).toUpperCase() + username.slice(1),
+        role: 'SPG Outlet',
+        branch: branch
+      };
+      saveStorage();
+      document.getElementById('loginModal').classList.add('hidden');
+      updateUserUI();
+      showToast(`Selamat datang, ${AppState.user.name}`);
+    }
+
+    function logout() {
+      if (confirm('Apakah Anda yakin ingin keluar dari sistem?')) {
+        AppState.user = null;
+        saveStorage();
+        document.getElementById('loginModal').classList.remove('hidden');
+      }
+    }
+
+    function updateUserUI() {
+      if (!AppState.user) return;
+      document.getElementById('userNameDisplay').textContent = AppState.user.name;
+      document.getElementById('userRoleDisplay').textContent = AppState.user.role;
+      document.getElementById('heroUserName').textContent = AppState.user.name;
+      document.getElementById('userAvatar').textContent = AppState.user.name.charAt(0).toUpperCase();
+      document.getElementById('topBarBranch').textContent = AppState.user.branch;
+      document.getElementById('sopHeaderBranch').textContent = AppState.user.branch;
+      document.getElementById('matrixSpgName').textContent = AppState.user.name;
+    }
+
+    /* ==========================================================================
+       TAB SWITCHING
+       ========================================================================== */
+    function switchTab(tabId) {
+      AppState.currentTab = tabId;
+      const views = ['dashboard', 'absen', 'sop-harian', 'sop-matriks', 'riwayat-absen'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        const nav = document.getElementById(`nav-${v}`);
+        if (v === tabId) {
+          el.classList.remove('hidden');
+          nav.classList.add('bg-amber-100', 'text-amber-900', 'font-black');
+          nav.classList.remove('text-slate-600');
+        } else {
+          el.classList.add('hidden');
+          nav.classList.remove('bg-amber-100', 'text-amber-900', 'font-black');
+          nav.classList.add('text-slate-600');
+        }
+      });
+
+      // Auto close mobile sidebar on navigation
+      if (window.innerWidth < 768) {
+        document.getElementById('appSidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebarBackdrop').classList.add('hidden');
+      }
+
+      if (tabId === 'sop-matriks') {
+        renderMatrixTable();
+      } else if (tabId === 'riwayat-absen') {
+        renderHistoryTable();
+      }
+    }
+
+    /* ==========================================================================
+       ABSEN CI / CO (CHECK-IN & CHECK-OUT) + KAMERA HP LIVE
+       ========================================================================== */
+    let activeCameraStream = null;
+    let activeCameraTarget = 'ci'; // 'ci' or 'co'
+    let activeCameraFacing = 'user'; // 'user' (depan/selfie) or 'environment' (belakang)
+    let cameraOverlayInterval = null;
+
+    function openCameraModal(type) {
+      activeCameraTarget = type;
+      activeCameraFacing = type === 'ci' ? 'user' : 'environment';
+
+      const modal = document.getElementById('cameraModal');
+      const titleEl = document.getElementById('cameraModalTitle');
+      const userEl = document.getElementById('cameraOverlayUser');
+      const errBox = document.getElementById('cameraErrorBox');
+
+      titleEl.textContent = type === 'ci' ? 'Kamera Check-In (Selfie Depan)' : 'Kamera Check-Out (Foto Counter)';
+      const spgName = AppState.user ? AppState.user.name : 'Karin';
+      const branch = AppState.user ? AppState.user.branch : "D'BOTANICA BANDUNG MALL";
+      userEl.textContent = `${type.toUpperCase()} • ${spgName} (${branch})`;
+
+      errBox.classList.add('hidden');
+      modal.classList.remove('hidden');
+
+      updateCameraOverlayClock();
+      cameraOverlayInterval = setInterval(updateCameraOverlayClock, 1000);
+      startCameraStream();
+    }
+
+    function updateCameraOverlayClock() {
+      const el = document.getElementById('cameraOverlayTime');
+      if (!el) return;
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      el.textContent = `${dateStr} • ${timeStr} WIB`;
+    }
+
+    async function populateCameraDevices(activeDeviceId) {
+      const bar = document.getElementById('cameraDeviceBar');
+      const select = document.getElementById('cameraDeviceSelect');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+        bar.classList.add('hidden');
+        return;
+      }
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoInputs = devices.filter(d => d.kind === 'videoinput');
+        if (videoInputs.length > 0) {
+          select.innerHTML = videoInputs.map((d, idx) => {
+            const label = d.label || `Kamera ${idx + 1}`;
+            const selected = activeDeviceId && d.deviceId === activeDeviceId ? 'selected' : '';
+            return `<option value="${d.deviceId}" ${selected}>${label}</option>`;
+          }).join('');
+          bar.classList.remove('hidden');
+        } else {
+          bar.classList.add('hidden');
+        }
+      } catch (e) {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function onCameraDeviceChange() {
+      const select = document.getElementById('cameraDeviceSelect');
+      if (select && select.value) {
+        startCameraStream(select.value);
+      }
+    }
+
+    async function startCameraStream(selectedDeviceId) {
+      stopCameraStream();
+      const video = document.getElementById('cameraVideo');
+      const errBox = document.getElementById('cameraErrorBox');
+      const errText = document.getElementById('cameraErrorText');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        errText.textContent = 'Browser tidak mendukung kamera live (pastikan dibuka lewat HTTPS / localhost, bukan iframe yang memblokir kamera).';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const constraints = selectedDeviceId
+        ? { video: { deviceId: { exact: selectedDeviceId } }, audio: false }
+        : {
+            video: {
+              facingMode: { ideal: activeCameraFacing },
+              width: { ideal: 1280 },
+              height: { ideal: 720 }
+            },
+            audio: false
+          };
+
+      try {
+        try {
+          activeCameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+        } catch (firstErr) {
+          // Fallback untuk webcam laptop jika facingMode/resolusi tidak cocok
+          if (firstErr.name !== 'NotAllowedError' && firstErr.name !== 'PermissionDeniedError') {
+            activeCameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          } else {
+            throw firstErr;
+          }
+        }
+
+        video.srcObject = activeCameraStream;
+        await video.play();
+
+        const currentTrack = activeCameraStream.getVideoTracks()[0];
+        const currentSettings = currentTrack && currentTrack.getSettings ? currentTrack.getSettings() : {};
+        populateCameraDevices(currentSettings.deviceId);
+
+        // Mirror preview only for front selfie camera
+        video.style.transform = activeCameraFacing === 'user' ? 'scaleX(-1)' : 'none';
+        errBox.classList.add('hidden');
+      } catch (err) {
+        console.warn('Camera access error:', err);
+        let detail = `(${err.name || 'Error'}) `;
+        if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+          detail += 'Izin kamera ditolak oleh browser atau dibatasi oleh jendela preview. Klik ikon gembok di address bar browser untuk mengizinkan kamera, atau buka file di tab browser penuh.';
+        } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+          detail += 'Kamera/webcam tidak terdeteksi di perangkat ini.';
+        } else if (err.name === 'NotReadableError') {
+          detail += 'Kamera sedang digunakan aplikasi lain (misal Zoom/Meet/Teams). Tutup aplikasi tersebut lalu klik Coba Lagi.';
+        } else {
+          detail += 'Kamera live tidak dapat dibuka. Gunakan tombol Pilih Foto / Kamera Native di bawah.';
+        }
+        errText.textContent = detail;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function switchCameraFacing() {
+      activeCameraFacing = activeCameraFacing === 'user' ? 'environment' : 'user';
+      const select = document.getElementById('cameraDeviceSelect');
+      // Jika di laptop punya lebih dari 1 kamera, pindah ke perangkat berikutnya
+      if (select && select.options.length > 1) {
+        const nextIdx = (select.selectedIndex + 1) % select.options.length;
+        select.selectedIndex = nextIdx;
+        startCameraStream(select.value);
+      } else {
+        startCameraStream();
+      }
+    }
+
+    function stopCameraStream() {
+      if (activeCameraStream) {
+        activeCameraStream.getTracks().forEach(track => track.stop());
+        activeCameraStream = null;
+      }
+    }
+
+    function closeCameraModal() {
+      stopCameraStream();
+      if (cameraOverlayInterval) {
+        clearInterval(cameraOverlayInterval);
+        cameraOverlayInterval = null;
+      }
+      document.getElementById('cameraModal').classList.add('hidden');
+    }
+
+    function fallbackToNativeCamera() {
+      const target = activeCameraTarget;
+      closeCameraModal();
+      const inputId = target === 'ci' ? 'ciNativeCameraInput' : 'coNativeCameraInput';
+      const inputEl = document.getElementById(inputId);
+      if (inputEl) inputEl.click();
+    }
+
+    function captureCameraPhoto() {
+      const video = document.getElementById('cameraVideo');
+      if (!activeCameraStream || !video.videoWidth) {
+        fallbackToNativeCamera();
+        return;
+      }
+      const canvas = document.getElementById('cameraCanvas');
+      const maxWidth = 800;
+      const scale = Math.min(1, maxWidth / video.videoWidth);
+      const w = Math.round(video.videoWidth * scale);
+      const h = Math.round(video.videoHeight * scale);
+      canvas.width = w;
+      canvas.height = h;
+
+      const ctx = canvas.getContext('2d');
+      if (activeCameraFacing === 'user') {
+        ctx.translate(w, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(video, 0, 0, w, h);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+      drawWatermarkOnCanvas(ctx, w, h, activeCameraTarget);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+      simulatePhotoSource(activeCameraTarget, dataUrl);
+      closeCameraModal();
+      showToast(`Foto ${activeCameraTarget.toUpperCase()} dari kamera HP berhasil diambil!`);
+    }
+
+    function drawWatermarkOnCanvas(ctx, w, h, type) {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+      const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' WIB';
+      const spgName = AppState.user ? AppState.user.name : 'Karin';
+      const branch = AppState.user ? AppState.user.branch : "D'BOTANICA BANDUNG MALL";
+      const label = type === 'ci' ? 'CHECK-IN (CI)' : 'CHECK-OUT (CO)';
+
+      const barHeight = Math.max(58, Math.round(h * 0.13));
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.fillRect(0, h - barHeight, w, barHeight);
+
+      const fontSizeBig = Math.max(13, Math.round(w * 0.025));
+      const fontSizeSmall = Math.max(11, Math.round(w * 0.02));
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = `bold ${fontSizeBig}px sans-serif`;
+      ctx.fillText(`XCREPES • ${label} • ${spgName}`, 14, h - barHeight + fontSizeBig + 8);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = `${fontSizeSmall}px sans-serif`;
+      ctx.fillText(`${branch}  |  ${dateStr} ${timeStr}`, 14, h - 12);
+    }
+
+    function viewAbsenPhoto(type) {
+      const src = type === 'ci' ? AppState.absen.ciPhoto : AppState.absen.coPhoto;
+      if (!src) {
+        openCameraModal(type);
+        return;
+      }
+      const title = type === 'ci' ? 'Foto Bukti Check-In (CI)' : 'Foto Bukti Check-Out (CO)';
+      openPhotoModal(src, title);
+    }
+
+    function submitCheckIn() {
+      if (!AppState.absen.ciPhoto) {
+        showToast('Ambil foto selfie kamera HP terlebih dahulu sebelum Check-In!');
+        if (confirm('Foto selfie Check-In belum diambil. Buka kamera HP sekarang?')) {
+          openCameraModal('ci');
+        }
+        return;
+      }
+      const shift = document.getElementById('ciShiftSelect').value;
+      const note = document.getElementById('ciNote').value;
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+
+      AppState.absen.checkedIn = true;
+      AppState.absen.checkInTime = timeStr;
+      AppState.absen.shift = shift;
+      AppState.absen.ciNote = note;
+
+      // Auto sync to SOP Checklist Item 1 & 2!
+      if (!AppState.sopChecklist[1]) AppState.sopChecklist[1] = {};
+      AppState.sopChecklist[1].done = true;
+      AppState.sopChecklist[1].note = `Check-In CI pada ${timeStr}`;
+
+      if (!AppState.sopChecklist[2]) AppState.sopChecklist[2] = {};
+      AppState.sopChecklist[2].done = true;
+      AppState.sopChecklist[2].note = `Tepat waktu via CI (${timeStr})`;
+
+      saveStorage();
+      updateAbsenUI();
+      renderSopChecklist();
+      updateDashboardMetrics();
+      showToast('Berhasil Check-In (CI)! SOP Kehadiran terverifikasi.');
+    }
+
+    function submitCheckOut() {
+      if (!AppState.absen.checkedIn) {
+        alert('Anda belum melakukan Check-In (CI). Silakan lakukan Check-In terlebih dahulu.');
+        return;
+      }
+      if (!AppState.absen.coPhoto) {
+        showToast('Ambil foto counter kamera HP terlebih dahulu sebelum Check-Out!');
+        if (confirm('Foto bukti counter Check-Out belum diambil. Buka kamera HP sekarang?')) {
+          openCameraModal('co');
+        }
+        return;
+      }
+      const note = document.getElementById('coNote').value;
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+
+      AppState.absen.checkedOut = true;
+      AppState.absen.checkOutTime = timeStr;
+      AppState.absen.coNote = note;
+
+      // Append to attendance log history
+      const todayDateStr = now.toISOString().split('T')[0];
+      AppState.historyAbsen.unshift({
+        date: todayDateStr,
+        name: AppState.user ? AppState.user.name : 'Karin',
+        shift: AppState.absen.shift,
+        ci: AppState.absen.checkInTime,
+        co: timeStr,
+        durasi: '7 jam 15 mnt',
+        status: 'Selesai Shift',
+        note: note || 'Counter rapi, serah terima selesai'
+      });
+
+      saveStorage();
+      updateAbsenUI();
+      renderHistoryTable();
+      updateDashboardMetrics();
+      showToast('Berhasil Check-Out (CO). Terima kasih atas kerja keras Anda!');
+    }
+
+    function updateAbsenUI() {
+      // Restore saved photos if any
+      if (AppState.absen.ciPhoto) {
+        document.getElementById('ciPhotoPlaceholder').classList.add('hidden');
+        const img = document.getElementById('ciPhotoImg');
+        img.src = AppState.absen.ciPhoto;
+        img.classList.remove('hidden');
+      }
+      if (AppState.absen.coPhoto) {
+        document.getElementById('coPhotoPlaceholder').classList.add('hidden');
+        const img = document.getElementById('coPhotoImg');
+        img.src = AppState.absen.coPhoto;
+        img.classList.remove('hidden');
+      }
+
+      // Check-In UI
+      if (AppState.absen.checkedIn) {
+        document.getElementById('ciBadgeStatus').textContent = `Sudah CI (${AppState.absen.checkInTime})`;
+        document.getElementById('ciBadgeStatus').className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+        document.getElementById('ciSubmitBtn').disabled = true;
+        document.getElementById('ciSubmitBtn').classList.add('opacity-60', 'cursor-not-allowed');
+        document.getElementById('ciSubmitBtn').innerHTML = '<span>✓ SUDAH CHECK-IN</span>';
+        document.getElementById('ciSuccessMsg').textContent = `Check-In tersimpan pada ${AppState.absen.checkInTime} (${AppState.absen.shift})`;
+        document.getElementById('ciSuccessMsg').classList.remove('hidden');
+
+        document.getElementById('coJamMasukDisplay').textContent = AppState.absen.checkInTime;
+        document.getElementById('coWorkDurationDisplay').textContent = '~ 7.5 Jam';
+        document.getElementById('sidebarCiStatusBadge').textContent = 'Sudah CI';
+        document.getElementById('sidebarCiStatusBadge').className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold';
+      }
+
+      // Check-Out UI
+      if (AppState.absen.checkedOut) {
+        document.getElementById('coBadgeStatus').textContent = `Sudah CO (${AppState.absen.checkOutTime})`;
+        document.getElementById('coBadgeStatus').className = 'px-3 py-1 rounded-full text-xs font-bold bg-orange-100 text-orange-800';
+        document.getElementById('coSubmitBtn').disabled = true;
+        document.getElementById('coSubmitBtn').classList.add('opacity-60', 'cursor-not-allowed');
+        document.getElementById('coSubmitBtn').innerHTML = '<span>✓ SUDAH CHECK-OUT</span>';
+        document.getElementById('coSuccessMsg').textContent = `Check-Out selesai pada ${AppState.absen.checkOutTime}`;
+        document.getElementById('coSuccessMsg').classList.remove('hidden');
+
+        document.getElementById('sidebarCiStatusBadge').textContent = 'Selesai Shift (CO)';
+        document.getElementById('sidebarCiStatusBadge').className = 'px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold';
+      }
+    }
+
+    function simulateSelfie(type) {
+      const src = type === 'ci' ? SAMPLE_PHOTOS.selfie : SAMPLE_PHOTOS.counter;
+      simulatePhotoSource(type, src);
+      showToast('Foto mockup demo berhasil digunakan');
+    }
+
+    function previewAbsenPhoto(event, type) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.getElementById('cameraCanvas');
+          const maxWidth = 800;
+          const scale = Math.min(1, maxWidth / img.width);
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          drawWatermarkOnCanvas(ctx, w, h, type);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          simulatePhotoSource(type, compressedDataUrl);
+          showToast(`Foto ${type.toUpperCase()} dari kamera HP berhasil disimpan!`);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function simulatePhotoSource(type, dataUrl) {
+      if (type === 'ci') {
+        AppState.absen.ciPhoto = dataUrl;
+        document.getElementById('ciPhotoPlaceholder').classList.add('hidden');
+        const img = document.getElementById('ciPhotoImg');
+        img.src = dataUrl;
+        img.classList.remove('hidden');
+      } else {
+        AppState.absen.coPhoto = dataUrl;
+        document.getElementById('coPhotoPlaceholder').classList.add('hidden');
+        const img = document.getElementById('coPhotoImg');
+        img.src = dataUrl;
+        img.classList.remove('hidden');
+      }
+      saveStorage();
+    }
+
+    /* ==========================================================================
+       PELAKSANAAN SOP HARIAN (25 ITEMS)
+       ========================================================================== */
+    function renderSopChecklist() {
+      const groups = { 1: [], 2: [], 3: [], 4: [] };
+      SOP_ITEMS.forEach(item => {
+        groups[item.category].push(item);
+      });
+
+      for (let cat = 1; cat <= 4; cat++) {
+        const container = document.getElementById(`catGroup${cat}`);
+        container.innerHTML = '';
+
+        groups[cat].forEach(item => {
+          const state = AppState.sopChecklist[item.id] || { done: false, value: '', photo: '', note: '' };
+          const row = document.createElement('div');
+          row.className = `p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-amber-50/30 transition ${state.done ? 'bg-emerald-50/20' : ''}`;
+
+          let extraControls = '';
+          if (item.isNumber) {
+            extraControls += `
+              <div class="flex items-center gap-1.5 mt-2 sm:mt-0">
+                <input type="number" min="0" placeholder="Qty" value="${state.value || ''}" 
+                  onchange="updateSopValue(${item.id}, this.value)" 
+                  class="w-20 px-2 py-1 text-xs border border-slate-300 rounded-lg text-center font-bold focus:ring-1 focus:ring-amber-500" />
+                <span class="text-[11px] text-slate-500 font-semibold">${item.unit || ''}</span>
+              </div>
+            `;
+          }
+
+          if (item.hasPhoto) {
+            const hasUploaded = !!state.photo;
+            extraControls += `
+              <div class="flex items-center gap-2 mt-2 sm:mt-0">
+                <button type="button" onclick="triggerSopPhoto(${item.id})" class="px-2.5 py-1 text-[11px] font-bold rounded-lg border ${hasUploaded ? 'bg-purple-100 text-purple-800 border-purple-300' : 'bg-slate-100 text-slate-700 border-slate-300'} flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path></svg>
+                  <span>${hasUploaded ? 'Lihat Foto' : 'Unggah Foto'}</span>
+                </button>
+              </div>
+            `;
+          }
+
+          row.innerHTML = `
+            <div class="flex items-start gap-3 flex-1">
+              <label class="relative flex items-center justify-center p-1 cursor-pointer mt-0.5">
+                <input type="checkbox" ${state.done ? 'checked' : ''} onchange="toggleSopItem(${item.id}, this.checked)" class="w-5 h-5 rounded text-amber-600 focus:ring-amber-400 border-slate-300 cursor-pointer accent-amber-600" />
+              </label>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-black text-slate-500 font-mono">#${item.id}</span>
+                  <span class="text-xs font-bold ${state.done ? 'text-slate-900 line-through opacity-75' : 'text-slate-800'}">${item.text}</span>
+                  ${item.id === 1 && AppState.absen.checkedIn ? '<span class="text-[9px] font-bold bg-blue-100 text-blue-800 px-1.5 py-0.2 rounded">Auto via CI</span>' : ''}
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5">${item.note}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 self-end sm:self-center">
+              ${extraControls}
+              <button type="button" onclick="promptSopNote(${item.id})" title="Tambah Catatan" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+              </button>
+            </div>
+          `;
+
+          container.appendChild(row);
+        });
+      }
+
+      updateSopProgress();
+    }
+
+    function toggleSopItem(id, isDone) {
+      if (!AppState.sopChecklist[id]) AppState.sopChecklist[id] = {};
+      AppState.sopChecklist[id].done = isDone;
+      saveStorage();
+      updateSopProgress();
+      renderSopChecklist();
+    }
+
+    function updateSopValue(id, val) {
+      if (!AppState.sopChecklist[id]) AppState.sopChecklist[id] = {};
+      AppState.sopChecklist[id].value = val;
+      if (val && !AppState.sopChecklist[id].done) {
+        AppState.sopChecklist[id].done = true;
+      }
+      saveStorage();
+      updateSopProgress();
+    }
+
+    function triggerSopPhoto(id) {
+      const state = AppState.sopChecklist[id] || {};
+      if (state.photo) {
+        openPhotoModal(state.photo, `Foto Bukti Kegiatan SOP #${id}`);
+      } else {
+        // Upload or simulate sample photo
+        let sample = SAMPLE_PHOTOS.bahan;
+        if (id === 19) sample = SAMPLE_PHOTOS.retur;
+        if (id === 23) sample = SAMPLE_PHOTOS.crepe;
+
+        if (!AppState.sopChecklist[id]) AppState.sopChecklist[id] = {};
+        AppState.sopChecklist[id].photo = sample;
+        AppState.sopChecklist[id].done = true;
+        saveStorage();
+        renderSopChecklist();
+        showToast(`Foto bukti untuk SOP #${id} berhasil diunggah.`);
+        openPhotoModal(sample, `Foto Bukti Kegiatan SOP #${id}`);
+      }
+    }
+
+    function promptSopNote(id) {
+      const current = (AppState.sopChecklist[id] && AppState.sopChecklist[id].note) || '';
+      const input = prompt(`Catatan untuk SOP #${id}:`, current);
+      if (input !== null) {
+        if (!AppState.sopChecklist[id]) AppState.sopChecklist[id] = {};
+        AppState.sopChecklist[id].note = input;
+        saveStorage();
+        showToast('Catatan berhasil diperbarui.');
+      }
+    }
+
+    function checkAllSop(val) {
+      SOP_ITEMS.forEach(item => {
+        if (!AppState.sopChecklist[item.id]) AppState.sopChecklist[item.id] = {};
+        AppState.sopChecklist[item.id].done = val;
+      });
+      saveStorage();
+      renderSopChecklist();
+      showToast(val ? 'Semua 25 kegiatan SOP dicentang!' : 'Checklist SOP direset.');
+    }
+
+    function saveSopToday() {
+      saveStorage();
+      showToast('Laporan SOP hari ini berhasil disimpan & disinkronkan!');
+    }
+
+    function updateSopProgress() {
+      let doneCount = 0;
+      const catCount = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      const catTotal = { 1: 5, 2: 6, 3: 8, 4: 6 };
+
+      SOP_ITEMS.forEach(item => {
+        if (AppState.sopChecklist[item.id] && AppState.sopChecklist[item.id].done) {
+          doneCount++;
+          catCount[item.category]++;
+        }
+      });
+
+      const percent = Math.round((doneCount / 25) * 100);
+
+      // Sticky bar
+      document.getElementById('sopStickyScore').textContent = `${percent}%`;
+      document.getElementById('sopStickyCount').textContent = `${doneCount} dari 25 Kegiatan Selesai`;
+      document.getElementById('sopStickyBar').style.width = `${percent}%`;
+
+      let grade = 'Belum Lengkap';
+      if (percent === 100) grade = 'Sangat Sempurna (100%)';
+      else if (percent >= 80) grade = 'Kepatuhan Baik';
+      else if (percent >= 50) grade = 'Cukup';
+      document.getElementById('sopStickyGrade').textContent = grade;
+
+      // Category pills
+      for (let c = 1; c <= 4; c++) {
+        document.getElementById(`catPill${c}`).textContent = `${catCount[c]}/${catTotal[c]} Selesai`;
+        const catPercent = Math.round((catCount[c] / catTotal[c]) * 100);
+        document.getElementById(`catStat${c}`).textContent = `${catCount[c]}/${catTotal[c]}`;
+        document.getElementById(`catBar${c}`).style.width = `${catPercent}%`;
+      }
+
+      // Sidebar & Dashboard
+      document.getElementById('sidebarSopStatusBadge').textContent = `${doneCount} / 25`;
+      document.getElementById('dashSopPercent').textContent = `${percent}%`;
+      document.getElementById('dashSopCount').textContent = `(${doneCount} / 25 Item)`;
+      document.getElementById('dashSopBar').style.width = `${percent}%`;
+    }
+
+    /* ==========================================================================
+       VIEW 4: MATRIKS EXCEL BULANAN (AGT - DES 2026)
+       ========================================================================== */
+    function renderMatrixTable() {
+      const header = document.getElementById('matrixHeaderRow1');
+      const body = document.getElementById('matrixTableBody');
+      const month = document.getElementById('matrixMonthSelect').value;
+
+      // Excel Structure: Weeks M K-1, M K-2, M K-3, M K-4, M K-5
+      // Render Days 1 to 31 with Week markers
+      let colsHtml = `
+        <th class="px-3 py-2 border-r border-amber-300 w-10 text-center">NO</th>
+        <th class="px-3 py-2 border-r border-amber-300 min-w-[220px]">K E T E R A N G A N</th>
+      `;
+
+      for (let day = 1; day <= 31; day++) {
+        colsHtml += `<th class="px-1.5 py-2 border-r border-amber-200 text-center text-[10px] w-7">${day}</th>`;
+        if (day === 7) colsHtml += `<th class="px-2 py-2 bg-amber-200 text-amber-900 border-r border-amber-300 text-[10px] text-center font-black">M K-1</th>`;
+        if (day === 14) colsHtml += `<th class="px-2 py-2 bg-amber-200 text-amber-900 border-r border-amber-300 text-[10px] text-center font-black">M K-2</th>`;
+        if (day === 21) colsHtml += `<th class="px-2 py-2 bg-amber-200 text-amber-900 border-r border-amber-300 text-[10px] text-center font-black">M K-3</th>`;
+        if (day === 28) colsHtml += `<th class="px-2 py-2 bg-amber-200 text-amber-900 border-r border-amber-300 text-[10px] text-center font-black">M K-4</th>`;
+      }
+      colsHtml += `<th class="px-2 py-2 bg-amber-200 text-amber-900 text-[10px] text-center font-black">M K-5</th>`;
+      header.innerHTML = colsHtml;
+
+      // Table Rows
+      body.innerHTML = '';
+      const categories = [
+        { id: 1, title: 'PERFORMA DIRI' },
+        { id: 2, title: 'KEBERSIHAN DAN KERAPIHAN' },
+        { id: 3, title: 'PEMERIKSAAN PERALATAN & BAHAN BAKU' },
+        { id: 4, title: 'PENJUALAN' }
+      ];
+
+      categories.forEach(cat => {
+        // Section Header Row
+        const catRow = document.createElement('tr');
+        catRow.className = 'bg-amber-50 font-black text-amber-900 text-[11px]';
+        catRow.innerHTML = `
+          <td class="px-3 py-1.5 text-center font-mono">-</td>
+          <td colspan="37" class="px-3 py-1.5 tracking-wider uppercase">${cat.title}</td>
+        `;
+        body.appendChild(catRow);
+
+        const items = SOP_ITEMS.filter(it => it.category === cat.id);
+        items.forEach(item => {
+          const isTodayDone = AppState.sopChecklist[item.id] && AppState.sopChecklist[item.id].done;
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50 transition border-b border-slate-100';
+
+          let rowCells = `
+            <td class="px-3 py-1.5 text-center font-mono font-bold text-slate-500 border-r border-slate-100">${item.id}</td>
+            <td class="px-3 py-1.5 text-slate-800 font-semibold border-r border-slate-100 truncate max-w-xs">${item.text}</td>
+          `;
+
+          // Days 1..31
+          for (let d = 1; d <= 31; d++) {
+            // Assume 27th is today
+            const isToday = d === 27;
+            const checked = isToday ? isTodayDone : (d < 27 && d % 2 === 0);
+            rowCells += `
+              <td class="px-1 py-1 text-center border-r border-slate-100 ${isToday ? 'bg-amber-50/70 font-bold' : ''}">
+                <span class="${checked ? 'text-emerald-600 font-bold' : 'text-slate-300'}">${checked ? '✓' : '·'}</span>
+              </td>
+            `;
+
+            // Week summary columns
+            if (d === 7 || d === 14 || d === 21 || d === 28) {
+              rowCells += `<td class="px-1 py-1 text-center bg-slate-50 font-mono text-[10px] text-slate-600 border-r border-slate-200">100%</td>`;
+            }
+          }
+          rowCells += `<td class="px-1 py-1 text-center bg-slate-50 font-mono text-[10px] text-slate-600">85%</td>`;
+
+          tr.innerHTML = rowCells;
+          body.appendChild(tr);
+        });
+      });
+    }
+
+    /* ==========================================================================
+       VIEW 5: RIWAYAT & LOG ABSEN
+       ========================================================================== */
+    function renderHistoryTable() {
+      const tbody = document.getElementById('absenHistoryTableBody');
+      tbody.innerHTML = '';
+
+      AppState.historyAbsen.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition';
+        tr.innerHTML = `
+          <td class="px-4 py-3 font-semibold text-slate-900">${item.date}</td>
+          <td class="px-4 py-3 text-slate-700">${item.name}</td>
+          <td class="px-4 py-3 text-slate-600">${item.shift}</td>
+          <td class="px-4 py-3 font-mono font-bold text-blue-700">${item.ci || '-'}</td>
+          <td class="px-4 py-3 font-mono font-bold text-orange-700">${item.co || '-'}</td>
+          <td class="px-4 py-3 text-slate-600">${item.durasi || '-'}</td>
+          <td class="px-4 py-3">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+              ${item.status}
+            </span>
+          </td>
+          <td class="px-4 py-3 text-slate-500 text-[11px] truncate max-w-xs">${item.note || '-'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function exportAbsenCsv() {
+      let csv = 'Tanggal,Nama,Shift,Check-In,Check-Out,Durasi,Status,Catatan\n';
+      AppState.historyAbsen.forEach(r => {
+        csv += `"${r.date}","${r.name}","${r.shift}","${r.ci}","${r.co}","${r.durasi}","${r.status}","${r.note}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Presensi_XCrepes_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      showToast('Data presensi berhasil diekspor ke CSV');
+    }
+
+    /* ==========================================================================
+       DASHBOARD METRICS & CLOCK
+       ========================================================================== */
+    function updateDashboardMetrics() {
+      // Absen card
+      if (AppState.absen.checkedIn) {
+        document.getElementById('dashAbsenStatus').textContent = 'Sudah Check-In';
+        document.getElementById('dashAbsenStatus').className = 'text-xl font-black text-emerald-600';
+        document.getElementById('dashAbsenSub').textContent = `Masuk: ${AppState.absen.checkInTime} (${AppState.absen.shift})`;
+      } else {
+        document.getElementById('dashAbsenStatus').textContent = 'Belum Check-In';
+        document.getElementById('dashAbsenStatus').className = 'text-xl font-black text-slate-800';
+        document.getElementById('dashAbsenSub').textContent = 'Jadwal Shift: Pagi (09:00 - 16:00)';
+      }
+
+      // Photos count
+      let photos = 0;
+      if (AppState.sopChecklist[17] && AppState.sopChecklist[17].photo) photos++;
+      if (AppState.sopChecklist[19] && AppState.sopChecklist[19].photo) photos++;
+      if (AppState.sopChecklist[23] && AppState.sopChecklist[23].photo) photos++;
+      document.getElementById('dashPhotoCount').textContent = `${photos} / 3`;
+    }
+
+    function startLiveClock() {
+      function update() {
+        const now = new Date();
+        const dateOpt = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        const dateStr = now.toLocaleDateString('id-ID', dateOpt);
+        const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+        const liveDateEl = document.getElementById('liveDateStr');
+        const liveClockEl = document.getElementById('liveClockStr');
+        const absenClockEl = document.getElementById('absenClockDisplay');
+
+        if (liveDateEl) liveDateEl.textContent = dateStr;
+        if (liveClockEl) liveClockEl.textContent = timeStr;
+        if (absenClockEl) absenClockEl.innerHTML = `${timeStr} <span class="text-xs font-normal text-slate-300">WIB</span>`;
+      }
+      update();
+      setInterval(update, 1000);
+    }
+
+    /* ==========================================================================
+       MODAL & TOAST HELPERS
+       ========================================================================== */
+    function openPhotoModal(imgSrc, title) {
+      document.getElementById('photoModalImg').src = imgSrc;
+      document.getElementById('photoModalTitle').textContent = title || 'Bukti Foto';
+      document.getElementById('photoModalCaption').textContent = 'Dokumentasi bukti kegiatan tersimpan di sistem.';
+      document.getElementById('photoViewerModal').classList.remove('hidden');
+    }
+
+    function closePhotoModal() {
+      document.getElementById('photoViewerModal').classList.add('hidden');
+    }
+
+    function openProfileModal() {
+      if (!AppState.user) return;
+      alert(`Profil Pengguna:\n\nNama: ${AppState.user.name}\nPeran: ${AppState.user.role}\nCabang: ${AppState.user.branch}\n\nUntuk berganti pengguna, gunakan tombol Logout di kanan atas.`);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 3200);
+    }
+
+    /* ==========================================================================
+       INITIALIZATION
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStorage();
+      startLiveClock();
+      checkAuth();
+      updateAbsenUI();
+      renderSopChecklist();
+      updateDashboardMetrics();
+      renderHistoryTable();
+      switchTab('dashboard');
+    });
+  </script>
+</body>
+</html>
